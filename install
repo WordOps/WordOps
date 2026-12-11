@@ -252,10 +252,8 @@ wo_install_dep() {
             >/dev/null 2>&1 || return 1
     fi
 
-    # Install the Sury PHP repository keyring.
-    if { [ "$wo_linux_distro" = "Ubuntu" ] &&
-         [ "$wo_distro_codename" != "focal" ]; } ||
-       [ "$wo_linux_distro" = "Debian" ]; then
+    # Install the Sury PHP repository keyring (used on every distribution).
+    if [ "$wo_distro_codename" != "focal" ]; then
 
         sury_keyring=$(mktemp /tmp/debsuryorg-archive-keyring.XXXXXX.deb) || return 1
 

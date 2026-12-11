@@ -210,13 +210,12 @@ class WOVar():
     if wo_distro == 'ubuntu':
         wo_goaccess_repo = "ppa:alex-p/goaccess"
 
-    if wo_distro == 'ubuntu' and wo_platform_codename != 'resolute':
-        wo_php_repo = "ppa:ondrej/php"
-    else:
-        wo_php_repo = (
-            "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] "
-            f"https://packages.sury.org/php/ {wo_platform_codename} main"
-        )
+    # PHP packages come from packages.sury.org on every distribution:
+    # the Ondrej Launchpad PPA is no longer used.
+    wo_php_repo = (
+        "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] "
+        f"https://packages.sury.org/php/ {wo_platform_codename} main"
+    )
 
     wo_redis_key_url = "https://packages.redis.io/gpg"
     wo_redis_repo = (
