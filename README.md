@@ -202,7 +202,7 @@ Apps & Tools shipped with WordOps :
 Third-party debian packages shipped with WordOps :
 
 -   [Nginx-wo by WordOps](https://build.opensuse.org/package/show/home:virtubox:WordOps/nginx)
--   [PHP by Ondřej Surý](https://launchpad.net/~ondrej/+archive/ubuntu/php)
+-   [PHP by Ondřej Surý](https://packages.sury.org/php/)
 -   [Redis](https://redis.io/docs/getting-started/installation/install-redis-on-linux/)
 
 WordPress Cache Plugins supported by WordOps :

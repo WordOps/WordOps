@@ -1,4 +1,5 @@
 import configparser
+import glob
 import os
 import random
 import shutil
@@ -22,6 +23,52 @@ from wo.core.variables import WOVar
 from wo.core.stackconf import WOConf
 from wo.core.download import WODownload
 from wo.core.checkfqdn import WOFqdn
+
+
+def has_sury_php_repo(sources_dir='/etc/apt/sources.list.d'):
+    """Check if packages.sury.org/php is already enabled, in any file.
+
+    Declaring it twice with different keyrings makes apt fail with
+    "Conflicting values set for option Signed-By".
+    """
+    for path in (glob.glob(f'{sources_dir}/*.list') +
+                 glob.glob(f'{sources_dir}/*.sources')):
+        with open(path, encoding='utf-8', errors='replace') as source:
+            # deb822 files can hold several stanzas, separated by blank lines
+            for stanza in source.read().split('\n\n'):
+                lines = [line.strip() for line in stanza.splitlines()
+                         if not line.strip().startswith('#')]
+                if 'enabled: no' in [line.lower() for line in lines]:
+                    continue
+                if any('packages.sury.org/php' in line for line in lines):
+                    return True
+    return False
+
+
+def setup_php_repo(self):
+    """Add the PHP repository and remove the deprecated ppa:ondrej/php"""
+    if WOVar.wo_php_repo.startswith('ppa:'):
+        WORepo.add(self, ppa=WOVar.wo_php_repo)
+        return
+
+    if not has_sury_php_repo():
+        if not os.path.exists(WOVar.wo_php_keyring):
+            Log.debug(self, 'Installing packages.sury.org keyring')
+            keyring_deb = '/var/lib/wo/tmp/debsuryorg-archive-keyring.deb'
+            os.makedirs(os.path.dirname(keyring_deb), exist_ok=True)
+            WOShellExec.cmd_exec(
+                self, f"curl -fsSLo {keyring_deb} {WOVar.wo_php_keyring_url} "
+                f"&& dpkg -i {keyring_deb}")
+            if not os.path.exists(WOVar.wo_php_keyring):
+                Log.error(self, "Unable to install the PHP repository keyring")
+        WORepo.add(self, repo_url=WOVar.wo_php_repo, repo_name="php")
+
+    # ppa:ondrej/php is frozen, packages are now on packages.sury.org
+    for ppa_file in glob.glob(
+            '/etc/apt/sources.list.d/ondrej-ubuntu-php-*'):
+        if ppa_file.endswith(('.list', '.sources')):
+            Log.debug(self, f'Removing deprecated PHP PPA {ppa_file}')
+            WOFileUtils.rm(self, ppa_file)
 
 
 def pre_pref(self, apt_packages):
@@ -88,25 +135,18 @@ def pre_pref(self, apt_packages):
             ('php8.3-fpm' in apt_packages) or
             ('php8.4-fpm' in apt_packages) or
             ('php8.5-fpm' in apt_packages)):
-        if (WOVar.wo_distro == 'ubuntu'):
-            Log.debug(self, 'Adding ppa for PHP')
-            Log.info(self, "Adding repository for PHP, please wait...")
-            WORepo.add(self, ppa=WOVar.wo_php_repo)
-        else:
-            # Add repository for php
-            if (WOVar.wo_platform_codename == 'buster'):
-                php_pref = ("Package: *\nPin: origin "
-                            "packages.sury.org"
-                            "\nPin-Priority: 1000\n")
-                with open(
-                    '/etc/apt/preferences.d/'
-                        'PHP.pref', mode='w',
-                        encoding='utf-8') as php_pref_file:
-                    php_pref_file.write(php_pref)
-            if not os.path.exists('/etc/apt/sources.list.d/php.list'):
-                Log.debug(self, 'Adding repo_url of php for debian')
-                Log.info(self, "Adding repository for PHP, please wait...")
-                WORepo.add(self, repo_url=WOVar.wo_php_repo, repo_name="php")
+        # pin the PHP repository on Debian 10
+        if (WOVar.wo_platform_codename == 'buster'):
+            php_pref = ("Package: *\nPin: origin "
+                        "packages.sury.org"
+                        "\nPin-Priority: 1000\n")
+            with open(
+                '/etc/apt/preferences.d/'
+                    'PHP.pref', mode='w',
+                    encoding='utf-8') as php_pref_file:
+                php_pref_file.write(php_pref)
+        Log.info(self, "Adding repository for PHP, please wait...")
+        setup_php_repo(self)
 
     # add redis repository
     if set(WOVar.wo_redis).issubset(set(apt_packages)):

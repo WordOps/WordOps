@@ -1,9 +1,11 @@
 import os
+import re
 import shutil
 
 from cement.core.controller import CementBaseController, expose
 
-from wo.cli.plugins.stack_pref import post_pref, pre_pref, pre_stack
+from wo.cli.plugins.stack_pref import (post_pref, pre_pref, pre_stack,
+                                       setup_php_repo)
 from wo.core.aptget import WOAptGet
 from wo.core.download import WODownload
 from wo.core.extract import WOExtract
@@ -301,6 +303,10 @@ class WOStackUpgradeController(CementBaseController):
                 # additional pre_pref
                 if "nginx-custom" in apt_packages:
                     pre_pref(self, WOVar.wo_nginx)
+                # replace the deprecated PHP PPA before updating APT cache
+                if any(re.match(r'php\d\.\d-fpm$', package)
+                       for package in apt_packages):
+                    setup_php_repo(self)
                 Log.wait(self, "Updating APT cache")
                 # apt-get update
                 WOAptGet.update(self)

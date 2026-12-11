@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 #### Changed
 
 -   Default PHP version bumped to 8.3 by @VirtuBox
+-   Use packages.sury.org instead of the deprecated `ppa:ondrej/php` on Ubuntu 22.04 and newer. The PPA is replaced on existing servers when installing or upgrading PHP (#801)
 
 #### Fixed
 

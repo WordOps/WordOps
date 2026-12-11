@@ -203,14 +203,19 @@ class WOVar():
                      f"{mariadb_ver}/{wo_distro} {wo_platform_codename} main")
     mariadb_repo_key = "https://mariadb.org/mariadb_release_signing_key.pgp"
     if wo_distro == 'ubuntu':
-        wo_php_repo = "ppa:ondrej/php"
         wo_goaccess_repo = ("ppa:alex-p/goaccess")
-
+    else:
+        wo_php_key = '95BD4743'
+    if wo_platform_codename == 'focal':
+        # packages.sury.org doesn't provide packages for Ubuntu 20.04
+        wo_php_repo = "ppa:ondrej/php"
     else:
         wo_php_repo = (
             "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] "
             f"https://packages.sury.org/php/ {wo_platform_codename} main")
-        wo_php_key = '95BD4743'
+    wo_php_keyring = "/usr/share/keyrings/deb.sury.org-php.gpg"
+    wo_php_keyring_url = (
+        "https://packages.sury.org/debsuryorg-archive-keyring.deb")
     wo_redis_key_url = "https://packages.redis.io/gpg"
     wo_redis_repo = (
         "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] "
