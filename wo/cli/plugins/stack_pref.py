@@ -68,8 +68,7 @@ def pre_pref(self, apt_packages):
 
     # Add Nginx repository.
     if set(WOVar.wo_nginx).issubset(set(apt_packages)):
-        if (WOVar.wo_distro == 'ubuntu' and
-                WOVar.wo_platform_codename != 'resolute'):
+        if WOVar.wo_distro == 'ubuntu':
             Log.info(self, "Adding repository for NGINX, please wait...")
             WORepo.add(self, ppa=WOVar.wo_nginx_repo)
             Log.debug(self, 'Adding PPA for Nginx')

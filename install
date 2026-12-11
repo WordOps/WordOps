@@ -302,16 +302,10 @@ wo_download_gpg_keys() {
 
     chmod 644 /etc/apt/keyrings/mariadb-keyring.pgp
 
-    # Install the WordOps Nginx repository signing key.
-    if [ "$wo_linux_distro" = "Debian" ] || \
-    { [ "$wo_linux_distro" = "Ubuntu" ] && \
-        [ "$wo_distro_codename" = "resolute" ]; }; then
-
-        if [ "$wo_distro_codename" = "resolute" ]; then
-            wo_nginx_key_url="https://download.opensuse.org/repositories/home:virtubox:WordOps/xUbuntu_26.04/Release.key"
-        else
-            wo_nginx_key_url="https://raw.githubusercontent.com/WordOps/WordOps/refs/heads/master/repo.key"
-        fi
+    # Install the WordOps Nginx repository signing key (Debian only:
+    # Ubuntu uses the ppa:wordops/nginx-wo PPA).
+    if [ "$wo_linux_distro" = "Debian" ]; then
+        wo_nginx_key_url="https://raw.githubusercontent.com/WordOps/WordOps/refs/heads/master/repo.key"
 
         wo_nginx_key_tmp=$(mktemp) || return 1
 

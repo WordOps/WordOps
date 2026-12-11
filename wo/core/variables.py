@@ -116,13 +116,7 @@ class WOVar():
 
     # WordOps stack installation variables
     # Nginx repo and packages
-    if wo_distro == 'ubuntu' and wo_platform_codename == 'resolute':
-        wo_nginx_repo = (
-            "deb [signed-by=/usr/share/keyrings/wordops-archive-keyring.gpg] "
-            "https://download.opensuse.org/repositories/"
-            "home:/virtubox:/WordOps/xUbuntu_26.04/ /"
-        )
-    elif wo_distro == 'ubuntu':
+    if wo_distro == 'ubuntu':
         wo_nginx_repo = "ppa:wordops/nginx-wo"
 
     else:
